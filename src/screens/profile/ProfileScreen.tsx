@@ -51,7 +51,11 @@ export const ProfileScreen = (): ReactElement => {
 
   const renderItem: ListRenderItem<Post> = useCallback(
     ({ item }) => (
-      <PostCard post={item} onPress={() => nav.navigate('PostDetail', { postId: item.postId })} />
+      <PostCard
+        post={item}
+        onPress={() => nav.navigate('PostDetail', { postId: item.postId })}
+        onAuthorPress={(userId) => nav.navigate('UserProfile', { userId })}
+      />
     ),
     [nav]
   )
