@@ -170,7 +170,7 @@ posts/{postId}/comments/{commentId}
 2. **Install dependencies**
 
    ```bash
-   npm install
+   pnpm install
    ```
 
 3. **Set up Firebase**
@@ -191,7 +191,7 @@ posts/{postId}/comments/{commentId}
 5. **Deploy Firestore rules and indexes**
 
    ```bash
-   npm install -g firebase-tools
+   pnpm add -g firebase-tools
    firebase login
    firebase deploy --only firestore
    ```
@@ -201,8 +201,8 @@ posts/{postId}/comments/{commentId}
 6. **Start the dev server**
 
    ```bash
-   npm start            # Metro bundler
-   npx expo start --go  # forces Expo Go mode for QR-code testing on a phone
+   pnpm start            # Metro bundler
+   pnpm exec expo start --go  # forces Expo Go mode for QR-code testing on a phone
    ```
 
    > **Note:** Google sign-in does **not** work in Expo Go (Google's OAuth policy rejects `exp://` URIs). To test Google sign-in on a device, build a development build with `eas build --profile development`.
@@ -215,7 +215,7 @@ Line is distributed as a sideloaded Android APK hosted on the operator's own web
 
 ### Build an APK
 
-1. Install the EAS CLI: `npm i -g eas-cli` (one-time).
+1. Install the EAS CLI: `pnpm add -g eas-cli` (one-time).
 2. Sign in: `eas login`.
 3. Initialise the project the first time: `eas build:configure` (project is already pre-configured via `eas.json`; you can skip this if EAS reports it's already set up).
 4. Build the preview APK:
@@ -421,7 +421,7 @@ service firebase.storage {
 - [x] Native share sheet for posts (React Native built-in `Share`, not `expo-sharing` — text content, not files)
 - [x] Basic prefix search on `usernameLower` / `titleLower` fields
 - [x] Debounced search input (300ms) with empty + loading states
-- [ ] **Limitation:** Firestore only supports prefix matching, not fuzzy / substring search. A backfill script (`npm run backfill-search`) is required for docs created before the lowercase fields were added. Real fuzzy search needs Algolia or Typesense → Phase 3 decision.
+- [ ] **Limitation:** Firestore only supports prefix matching, not fuzzy / substring search. A backfill script (`pnpm run backfill-search`) is required for docs created before the lowercase fields were added. Real fuzzy search needs Algolia or Typesense → Phase 3 decision.
 
 **Discovery** — done
 
@@ -520,19 +520,19 @@ Please ensure:
 
 ```bash
 # TypeScript + ESLint
-npm run lint
+pnpm run lint
 
 # TypeScript only
-npm run check-typescript
+pnpm run check-typescript
 
 # ESLint only
-npm run check-eslint
+pnpm run check-eslint
 
 # Format with Prettier
-npm run prettier
+pnpm run prettier
 
 # Tests (when configured)
-npm test
+pnpm test
 ```
 
 Pre-commit hooks (Husky + lint-staged) run ESLint + Prettier on changed `*.{ts,tsx}` files automatically.

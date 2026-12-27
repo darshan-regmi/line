@@ -37,9 +37,9 @@ git branch -f main origin/main
 Node.js 20+, npm and Expo Go (or a simulator).
 
 ```bash
-npm install
-npm start          # Expo dev server
-npm run ios        # or: npm run android / npm run web
+pnpm install
+pnpm start          # Expo dev server
+pnpm run ios        # or: pnpm run android / pnpm run web
 ```
 
 ## Checks
@@ -47,8 +47,8 @@ npm run ios        # or: npm run android / npm run web
 Run these before opening a PR:
 
 ```bash
-npm run lint
-npm test
+pnpm run lint
+pnpm test
 ```
 
 ## Commit style

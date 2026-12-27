@@ -9,7 +9,7 @@
     "web": "expo start --web",
     "check-typescript": "tsc --noEmit",
     "check-eslint": "eslint './src/**/*{js,ts,jsx,tsx}'",
-    "lint": "npm run check-typescript && npm run check-eslint",
+    "lint": "pnpm run check-typescript && pnpm run check-eslint",
     "format": "prettier --plugin '@trivago/prettier-plugin-sort-imports' --log-level error --no-error-on-unmatched-pattern --write src/**/*.{js,ts,jsx,tsx}",
     "release": "standard-version",
     "prepare": "husky",
@@ -62,8 +62,9 @@
   },
   "devDependencies": {
     "@commitlint/cli": "^20.1.0",
-    "@react-native/jest-preset": "0.86.3",
     "@commitlint/config-conventional": "^20.0.0",
+    "@eslint/eslintrc": "^3.3.3",
+    "@react-native/jest-preset": "0.86.3",
     "@testing-library/dom": "^10.4.1",
     "@testing-library/react-native": "^13.3.3",
     "@trivago/prettier-plugin-sort-imports": "^6.0.0",
@@ -83,5 +84,6 @@
     "standard-version": "^9.5.0",
     "typescript": "~6.0.3"
   },
-  "private": true
+  "private": true,
+  "packageManager": "pnpm@12.15.0"
 }
