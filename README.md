@@ -109,7 +109,6 @@ Text Secondary:  #A0A0A0 (Muted Gray)
 users/{userId}
 ├── uid: string
 ├── username: string
-├── email: string
 ├── displayName: string
 ├── bio: string
 ├── avatarType: "initials" | "icon"
@@ -119,6 +118,7 @@ users/{userId}
 ├── createdAt: timestamp
 └── updatedAt: timestamp
 
+users/{userId}/private/account: { email, expoPushTokens }  // owner only
 users/{userId}/following/{followingUserId}: true
 users/{userId}/followers/{followerUserId}: true
 ```

@@ -12,7 +12,8 @@ import {
   serverTimestamp,
   setDoc,
   updateDoc,
-  where
+  where,
+  writeBatch
 } from 'firebase/firestore'
 
 import { db } from '../config/firebase'
@@ -77,7 +78,7 @@ export const releaseUsername = async (usernameLower: string): Promise<void> => {
  * deletes the Firebase Auth account. Steps:
  *   1. Unpublish (don't delete) every post authored by this user, so other
  *      users' comments/likes don't vanish mid-thread.
- *   2. Delete the user's bookmarks, blocked, following, followers, and
+ *   2. Delete the user's private data, bookmarks, blocked, following, followers, and
  *      notifications subcollections.
  *   3. For each user we follow, decrement their followersCount; for each
  *      follower of ours, decrement their followingCount (mirrors unfollow).
@@ -131,6 +132,7 @@ export const deleteAccount = async (uid: string): Promise<void> => {
   }
 
   await Promise.all([
+    wipeSubcollection('private'),
     wipeSubcollection('bookmarks'),
     wipeSubcollection('blocked'),
     wipeSubcollection('notifications'),
@@ -223,11 +225,11 @@ export const ensureUserDoc = async (firebaseUser: FirebaseUser): Promise<UserPro
     await claimUsername(firebaseUser.uid, fallbackUsername)
   }
 
-  await setDoc(doc(db, 'users', firebaseUser.uid), {
+  const batch = writeBatch(db)
+  batch.set(doc(db, 'users', firebaseUser.uid), {
     uid: firebaseUser.uid,
     username,
     usernameLower: username.toLowerCase(),
-    email: firebaseUser.email ?? '',
     displayName,
     displayNameLower: displayName.toLowerCase(),
     bio: '',
@@ -235,10 +237,16 @@ export const ensureUserDoc = async (firebaseUser: FirebaseUser): Promise<UserPro
     avatarIndex: Math.floor(Math.random() * 10),
     followersCount: 0,
     followingCount: 0,
-    expoPushTokens: [],
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp()
   })
+  // merge: push registration may already have written a token here
+  batch.set(
+    doc(db, 'users', firebaseUser.uid, 'private', 'account'),
+    { email: firebaseUser.email ?? '' },
+    { merge: true }
+  )
+  await batch.commit()
 
   const created = await getUser(firebaseUser.uid)
   if (!created) throw new Error('Failed to read back created user doc')
@@ -252,14 +260,12 @@ export const getUser = async (uid: string): Promise<UserProfile | null> => {
   return {
     uid: snap.id,
     username: data.username ?? '',
-    email: data.email ?? '',
     displayName: data.displayName ?? '',
     bio: data.bio ?? '',
     avatarType: data.avatarType ?? 'initials',
     avatarIndex: data.avatarIndex ?? 0,
     followersCount: data.followersCount ?? 0,
     followingCount: data.followingCount ?? 0,
-    expoPushTokens: data.expoPushTokens ?? [],
     createdAt: data.createdAt ?? null,
     updatedAt: data.updatedAt ?? null
   }
@@ -331,14 +337,12 @@ const userFromQueryDoc = (snap: { id: string; data: () => any }): UserProfile =>
   return {
     uid: snap.id,
     username: data.username ?? '',
-    email: data.email ?? '',
     displayName: data.displayName ?? '',
     bio: data.bio ?? '',
     avatarType: data.avatarType ?? 'initials',
     avatarIndex: data.avatarIndex ?? 0,
     followersCount: data.followersCount ?? 0,
     followingCount: data.followingCount ?? 0,
-    expoPushTokens: data.expoPushTokens ?? [],
     createdAt: data.createdAt ?? null,
     updatedAt: data.updatedAt ?? null
   }

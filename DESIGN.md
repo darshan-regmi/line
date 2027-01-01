@@ -262,8 +262,8 @@ components:
     badge: "{components.badge-unread}"
   push-notification:
     delivery: "Expo HTTP Push API (https://exp.host/--/api/v2/push/send)"
-    trigger: "Client-direct from the actor; no Cloud Function (Firebase Spark friendly)"
-    tokens: "Stored as users.expoPushTokens (array). arrayUnion on register, arrayRemove on sign-out."
+    trigger: "Disabled until a server-side sender exists; in-app notifications are unaffected"
+    tokens: "Stored as users/{uid}/private/account.expoPushTokens (array, owner-only). arrayUnion on register, arrayRemove on sign-out."
     androidChannel: "default importance, lightColor {colors.primary}"
     limitations:
       - "iOS push requires a development build (Apple constraint, not Firebase)"
