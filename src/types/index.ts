@@ -3,15 +3,12 @@ import { Timestamp } from 'firebase/firestore'
 export type UserProfile = {
   uid: string
   username: string
-  email: string
   displayName: string
   bio: string
   avatarType: 'initials' | 'icon'
   avatarIndex: number
   followersCount: number
   followingCount: number
-  /** Expo push tokens for each device the user has signed in on */
-  expoPushTokens: string[]
   createdAt: Timestamp | null
   updatedAt: Timestamp | null
 }

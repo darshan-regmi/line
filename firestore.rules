@@ -16,6 +16,11 @@ service cloud.firestore {
       return request.resource.data.diff(resource.data).affectedKeys();
     }
 
+    // Account data lives in /users/{uid}/private/account, never on the public doc.
+    function addsPrivateField(keys) {
+      return keys.hasAny(['email', 'expoPushTokens']);
+    }
+
     // ─── Users ───────────────────────────────────────────────────────
     match /users/{userId} {
       // Any signed-in user can read profile docs (for feeds, author cards, etc.)
@@ -25,10 +30,14 @@ service cloud.firestore {
       allow create: if isSelf(userId)
         && request.resource.data.uid == userId
         && request.resource.data.followersCount == 0
-        && request.resource.data.followingCount == 0;
+        && request.resource.data.followingCount == 0
+        && !addsPrivateField(request.resource.data.keys());
 
       // Self can update anything on their own profile
-      allow update: if isSelf(userId);
+      // (unmigrated docs may still hold private fields: removing them is fine, setting them is not)
+      allow update: if isSelf(userId)
+        && !addsPrivateField(request.resource.data.diff(resource.data).addedKeys())
+        && !addsPrivateField(request.resource.data.diff(resource.data).changedKeys());
 
       // Any signed-in user can bump THIS user's followersCount by exactly ±1
       // (used when someone else follows/unfollows this user — see /followers/{...})
@@ -39,6 +48,11 @@ service cloud.firestore {
 
       // Only self can delete their profile doc
       allow delete: if isSelf(userId);
+
+      // Email and push tokens — owner only.
+      match /private/{docId} {
+        allow read, write: if isSelf(userId);
+      }
 
       // Following subcollection — owned by the FOLLOWER
       // /users/{follower}/following/{target}

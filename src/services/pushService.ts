@@ -1,29 +1,19 @@
 import * as Device from 'expo-device'
 import * as Notifications from 'expo-notifications'
-import { arrayRemove, arrayUnion, doc, updateDoc } from 'firebase/firestore'
+import { arrayRemove, arrayUnion, doc, setDoc } from 'firebase/firestore'
 import { Platform } from 'react-native'
 
 import { db } from '../config/firebase'
 
-import { getUser } from './userService'
-
 /**
- * Push notifications via Expo's HTTP push API. Free on the Firebase Spark
- * plan (no Cloud Functions required). The actor's client triggers the push
- * directly to the recipient's Expo push tokens, fetched from the recipient's
- * user doc.
+ * Push notifications via Expo.
  *
- * Caveats:
- * - iOS push requires a development build (Expo Go does not support it).
- * - Android push works in Expo Go via Expo's default FCM credentials.
- * - Tokens can be sniffed from a user doc by anyone signed-in (rules allow
- *   user-doc reads). For an MVP this is acceptable; production hardening
- *   would move sends behind a server.
+ * Tokens are stored in /users/{uid}/private/account, readable only by their
+ * owner, so one client cannot push to another. Delivery needs a server-side
+ * sender; see `sendPushToUser`.
  *
  * Reference: https://docs.expo.dev/push-notifications/sending-notifications
  */
-
-const EXPO_PUSH_URL = 'https://exp.host/--/api/v2/push/send'
 
 export type PushData = {
   type: 'like' | 'comment' | 'follow' | 'dm'
@@ -76,12 +66,12 @@ export const registerForPushAsync = async (): Promise<string | null> => {
   }
 }
 
+const accountDoc = (uid: string) => doc(db, 'users', uid, 'private', 'account')
+
 /** Adds a token to the user's `expoPushTokens` array (arrayUnion dedupes). */
 export const savePushToken = async (uid: string, token: string): Promise<void> => {
   try {
-    await updateDoc(doc(db, 'users', uid), {
-      expoPushTokens: arrayUnion(token)
-    })
+    await setDoc(accountDoc(uid), { expoPushTokens: arrayUnion(token) }, { merge: true })
   } catch {
     /* best-effort */
   }
@@ -90,55 +80,15 @@ export const savePushToken = async (uid: string, token: string): Promise<void> =
 /** Removes a token (called on explicit sign-out, etc.) */
 export const removePushToken = async (uid: string, token: string): Promise<void> => {
   try {
-    await updateDoc(doc(db, 'users', uid), {
-      expoPushTokens: arrayRemove(token)
-    })
+    await setDoc(accountDoc(uid), { expoPushTokens: arrayRemove(token) }, { merge: true })
   } catch {
     /* best-effort */
   }
 }
 
 /**
- * Fires a push to one or more Expo tokens via Expo's HTTPS API.
- * Silent on failure — push is fire-and-forget.
- */
-export const sendPushToTokens = async (
-  tokens: string[],
-  title: string,
-  body: string,
-  data: PushData
-): Promise<void> => {
-  const valid = tokens.filter((t) => t && t.startsWith('ExponentPushToken'))
-  if (valid.length === 0) return
-
-  try {
-    await fetch(EXPO_PUSH_URL, {
-      method: 'POST',
-      headers: {
-        Accept: 'application/json',
-        'Accept-Encoding': 'gzip, deflate',
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(
-        valid.map((to) => ({
-          to,
-          title,
-          body,
-          data,
-          sound: 'default',
-          channelId: 'default',
-          priority: 'high'
-        }))
-      )
-    })
-  } catch {
-    /* best-effort; push failures never block the underlying action */
-  }
-}
-
-/**
- * Convenience: fetch the recipient's tokens from their user doc, then push.
- * Caller is whichever service writes the corresponding in-app notification.
+ * Delivery is disabled: the sender cannot read the recipient's tokens. The call
+ * sites stay so a server-side sender has one place to plug in.
  */
 export const sendPushToUser = async (
   recipientUid: string,
@@ -146,9 +96,6 @@ export const sendPushToUser = async (
   body: string,
   data: PushData
 ): Promise<void> => {
-  const profile = await getUser(recipientUid)
-  if (!profile) return
-  const tokens = profile.expoPushTokens ?? []
-  if (tokens.length === 0) return
-  await sendPushToTokens(tokens, title, body, data)
+  // eslint-disable-next-line no-console
+  if (__DEV__) console.warn(`Push not sent (${data.type}): no server-side sender yet`)
 }

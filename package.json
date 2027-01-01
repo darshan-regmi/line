@@ -14,7 +14,8 @@
     "release": "standard-version",
     "prepare": "husky",
     "test": "jest",
-    "backfill-search": "node scripts/backfill-search-fields.js"
+    "backfill-search": "node scripts/backfill-search-fields.js",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-line \"node --test --test-concurrency=1 rules-tests/*.test.mjs\""
   },
   "lint-staged": {
     "**/*.{js,jsx,ts,tsx}": [
@@ -64,6 +65,7 @@
     "@commitlint/cli": "^20.1.0",
     "@commitlint/config-conventional": "^20.0.0",
     "@eslint/eslintrc": "^3.3.3",
+    "@firebase/rules-unit-testing": "^6.0.0",
     "@react-native/jest-preset": "0.86.3",
     "@testing-library/dom": "^10.4.1",
     "@testing-library/react-native": "^13.3.3",
