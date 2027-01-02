@@ -16,7 +16,7 @@ module.exports = {
     version: '1.0.0',
     orientation: 'portrait',
     icon: './assets/icon.png',
-    scheme: 'com.googleusercontent.apps.64050944992-h6dkldbpobrhcqg75suo8714lea4b6db',
+    scheme: 'com.darshan.line',
     userInterfaceStyle: 'dark',
     newArchEnabled: true,
     splash: {
