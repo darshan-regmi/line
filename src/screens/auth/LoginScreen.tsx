@@ -38,8 +38,10 @@ type Nav = NativeStackNavigationProp<AuthStackParamList>
 
 WebBrowser.maybeCompleteAuthSession()
 
-const GOOGLE_NATIVE_REDIRECT =
-  'com.googleusercontent.apps.64050944992-h6dkldbpobrhcqg75suo8714lea4b6db:/oauth2redirect'
+// Must stay in sync with the `scheme` in app.config.js. Google requires the
+// redirect_uri to byte-match an entry on the OAuth client's Authorized redirect
+// URIs, so the single slash matters (not `://`).
+const GOOGLE_NATIVE_REDIRECT = 'com.darshan.line:/oauth2redirect'
 
 export const AuthScreen = () => {
   const nav = useNavigation<Nav>()
